@@ -1,0 +1,11 @@
+node_modules
+dist
+.env*
+!.env.example
+
+.video-tools/
+/public/landing.mp4
+/public/hotel-logo.png
+/public/hotel-sign.png
+/public/0.jpg
+/public/4.jpg

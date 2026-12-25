@@ -1,0 +1,404 @@
+@import "tailwindcss";
+:root {
+  color: #163d2b;
+  background: #faf9f5;
+  font:
+    16px Arial,
+    sans-serif;
+  scroll-behavior: smooth;
+}
+button,
+a,
+select {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 630px;
+  background: #152b20;
+  color: white;
+  display: grid;
+  place-items: center;
+}
+.scene,
+.hero:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.hero:after {
+  content: "";
+  opacity: 1;
+  z-index: -1;
+  background: linear-gradient(#061914b3, transparent 32%);
+}
+header,
+nav,
+.brand,
+.btn,
+.eyebrow,
+#search,
+label span {
+  display: flex;
+  align-items: center;
+}
+header {
+  position: absolute;
+  top: 0;
+  justify-content: space-between;
+  width: 90%;
+  height: 98px;
+}
+
+.eyebrow,
+#search label > svg {
+  color: #c5a059;
+}
+nav {
+  gap: clamp(16px, 2.6vw, 50px);
+  font-size: 15px;
+}
+nav a:hover {
+  color: #f0cc79;
+}
+.btn {
+  justify-content: center;
+  gap: 14px;
+  border-radius: 7px;
+  padding: 0 26px;
+  height: 54px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: 0.25s;
+}
+.gold {
+  background: #cfad69;
+  color: #102d20;
+  height: 46px;
+}
+.green {
+  background: #163d2b;
+  color: white;
+}
+
+.btn:hover {
+  background: #b08b47;
+  color: white;
+}
+
+.eyebrow {
+  justify-content: center;
+  gap: 17px;
+  font-size: 12px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  font-weight: bold;
+  color: #97712f;
+}
+
+.eyebrow:before,
+.eyebrow:after {
+  content: "";
+  width: 44px;
+  height: 1px;
+  background: #c5a059;
+}
+h1,
+h2,
+h3 {
+  font-family: Georgia, serif;
+}
+
+.availability {
+  width: min(94%, 1160px);
+  padding: 0;
+}
+#search {
+  position: relative;
+  background: white;
+  border-radius: 14px;
+  padding: 30px;
+  scroll-margin: 25px;
+}
+#search label {
+  position: relative;
+  flex: 1;
+  font-weight: bold;
+  border-right: 1px solid #deded5;
+  padding: 3px 3% 3px 6%;
+}
+#search label:nth-child(3) {
+  border: none;
+}
+#search label > svg {
+  position: absolute;
+  left: 10%;
+  width: 23px;
+}
+label span {
+  justify-content: space-between;
+  color: #676e69;
+  font-size: 14px;
+  font-weight: 400;
+  margin-top: 9px;
+}
+#search input,
+#search select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+label:focus-within {
+  outline: 2px solid #c5a059;
+}
+#search button {
+  height: 62px;
+}
+main {
+  width: min(90%, 1160px);
+  margin: auto;
+  text-align: center;
+}
+main section {
+  padding: 76px 0;
+  border-bottom: 1px solid #dfdfd6;
+}
+h2 {
+  font-size: clamp(36px, 4vw, 56px);
+  margin: 12px 0 24px;
+}
+h3 {
+  font-size: 28px;
+}
+p {
+  line-height: 1.7;
+  color: #626e66;
+}
+#about p {
+  max-width: 590px;
+  margin: auto;
+}
+article {
+  background: white;
+  text-align: left;
+  border-radius: 14px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+article img {
+  width: 100%;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+  transition: 0.4s;
+}
+article:hover img {
+  transform: scale(1.03);
+}
+footer {
+  text-align: center;
+  background: #163d2b;
+  color: white;
+  padding: 50px;
+}
+dialog {
+  margin: auto;
+  width: min(94%, 480px);
+  padding: 26px;
+  border-radius: 14px;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #071e18ac;
+}
+input {
+  display: block;
+  width: 100%;
+  border: 1px solid #deded5;
+  border-radius: 6px;
+  padding: 11px;
+  background: white;
+}
+.mobile {
+  display: none;
+}
+@media (max-width: 950px) {
+  nav {
+    display: none;
+  }
+  .mobile {
+    display: block;
+  }
+  nav.open {
+    display: grid;
+    position: absolute;
+    top: 80px;
+    background: #163d2b;
+    width: 100%;
+    padding: 24px;
+    z-index: 5;
+  }
+  header {
+    z-index: 2;
+    height: 80px;
+  }
+  header .btn {
+    margin-left: auto;
+    margin-right: 12px;
+  }
+  #search {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+  #search label {
+    padding: 4px 6px 4px 34px;
+    border: none;
+  }
+  #search label > svg {
+    left: 0;
+  }
+}
+@media (max-width: 600px) {
+  .btn {
+    padding: 0 13px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  header .btn svg,
+  #search button svg {
+    display: none;
+  }
+  header .btn {
+    height: 38px;
+  }
+
+  .hero {
+    min-height: 550px;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+  }
+  #search {
+    padding: 16px;
+    gap: 14px;
+    font-size: 14px;
+  }
+  label span {
+    font-size: 12px;
+  }
+  #search button {
+    height: 50px;
+  }
+  main section {
+    padding: 48px 0;
+  }
+}
+
+.hotel-mark {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.32em;
+  text-align: left;
+  font:
+    800 22px/1.18 Arial,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.hotel-name {
+  display: grid;
+  gap: 0.08em;
+  white-space: nowrap;
+}
+.hotel-emblem {
+  flex: none;
+  height: 2.6em;
+  width: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.hotel-mark [lang="am"] {
+  font:
+    700 1.08em/1.25 "Noto Sans Ethiopic",
+    "Nyala",
+    "Ebrima",
+    sans-serif;
+  color: #946719;
+  letter-spacing: normal;
+}
+header .hotel-mark [lang="am"],
+footer .hotel-mark [lang="am"] {
+  color: #f0cc79;
+}
+header .hotel-mark {
+  font-size: clamp(13px, 3.65vw, 20px);
+  text-shadow: 0 1px 4px #0007;
+}
+footer .hotel-mark {
+  margin-bottom: 14px;
+}
+@media (max-width: 410px) {
+  header .btn {
+    padding: 0 7px;
+    margin-right: 4px;
+  }
+  header .hotel-mark {
+    font-size: 3.55vw;
+  }
+}
+
+.hero:after {
+  background: linear-gradient(#061914a8, #08191470 40%, #04181299);
+}
+.intro {
+  text-align: center;
+  margin-top: 12px;
+}
+.intro .eyebrow {
+  color: #ffe0a1;
+}
+h1 {
+  font-size: clamp(52px, 6.55vw, 110px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  margin: 24px 0 38px;
+}
+h1 i {
+  color: #e4bf77;
+}
+.outlineBtn {
+  border: 1px solid #fffd;
+  background: #ffffff0e;
+  backdrop-filter: blur(5px);
+}
+.outlineBtn:hover {
+  background: #b08b47;
+}
+@media (max-width: 600px) {
+  h1 {
+    font-size: 10.1vw;
+  }
+  .intro {
+    margin-top: -20px;
+  }
+}
+
+@media (max-width: 420px) {
+  #search {
+    grid-template-columns: 1fr;
+  }
+}
