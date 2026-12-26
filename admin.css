@@ -1,0 +1,337 @@
+.staff {
+  color: #153c2c;
+  font:
+    15px/1.5 Arial,
+    sans-serif;
+  text-align: left;
+}
+.staff h2,
+.staff h3 {
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+.staff h2 {
+  font-size: clamp(32px, 4vw, 46px);
+}
+.staff h3 {
+  font-size: 24px;
+}
+.staff small {
+  color: #687970;
+  font-size: 12px;
+}
+.staff .btn {
+  height: 44px;
+  font-size: 14px;
+  padding: 0 17px;
+  gap: 8px;
+}
+.staff input,
+.staff select,
+.staff textarea {
+  background: white;
+  display: block;
+  border: 1px solid #d8dfd9;
+  padding: 10px 12px;
+  width: 100%;
+  border-radius: 8px;
+  margin-top: 4px;
+  font-weight: 400;
+  min-width: 0;
+}
+.staff label {
+  font-size: 14px;
+  font-weight: bold;
+}
+.staff input[type="checkbox"] {
+  display: inline;
+  width: auto;
+}
+.staff button:hover,
+.staff a:hover {
+  color: #b38a3b;
+}
+.staff .btn:hover {
+  color: white;
+}
+.staff [role="alert"] {
+  color: #942f20;
+  background: #ffefe9;
+  padding: 12px;
+  border-radius: 8px;
+}
+.login-screen {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  background:
+    linear-gradient(125deg, #0b2b20f5, #164a36aa),
+    url("/1.jpg") center/cover;
+  padding: 18px;
+}
+.login-box {
+  background: #fffefa;
+  width: min(100%, 420px);
+  border-radius: 22px;
+  padding: clamp(20px, 5vw, 42px);
+  text-align: center;
+  display: grid;
+  gap: 20px;
+}
+.login-box h2 {
+  font-size: 34px;
+}
+.login-box form,
+.desk-dialog fieldset {
+  display: grid;
+  gap: 16px;
+  text-align: left;
+}
+.desk {
+  min-height: 100svh;
+  background: #f6f6f0;
+  display: grid;
+  grid-template-columns: 234px minmax(0, 1fr);
+}
+.desk aside {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 34px 15px;
+  background: #103828;
+  color: white;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+.desk aside .hotel-mark {
+  font-size: 14px;
+  margin-bottom: 38px;
+}
+.desk aside .hotel-mark [lang="am"] {
+  color: #eaca8b;
+}
+.desk aside .hotel-emblem {
+  background: #fffdf4;
+  border-radius: 8px;
+  padding: 3px;
+}
+.desk aside button,
+.desk aside a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 17px;
+  border-radius: 9px;
+}
+.desk aside a {
+  margin-top: auto;
+}
+.desk aside .selected {
+  background: #ffffff1c;
+  color: #f0ce88;
+}
+.workspace {
+  padding: 0 clamp(15px, 3vw, 50px) 40px;
+}
+.desk-top,
+.desk-head,
+.desk-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.desk-top {
+  padding: 21px 0;
+  border-bottom: 1px solid #dde2d8;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.desk-head {
+  margin: 25px 0;
+  flex-wrap: wrap;
+}
+.desk-head small {
+  letter-spacing: 1.5px;
+  font-weight: bold;
+}
+.metrics,
+.units {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+  margin: 20px 0 30px;
+}
+.metrics > *,
+.desk-panel,
+.unit {
+  background: white;
+  border: 1px solid #e4e7df;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 4px 14px #163d2b05;
+  text-align: left;
+}
+.metrics > * {
+  font-size: 14px;
+  color: #52645b;
+}
+.metrics > :first-child {
+  background: #164831;
+  color: white;
+}
+.metrics svg {
+  float: right;
+  color: #b28c42;
+}
+.metrics strong {
+  display: block;
+  font-size: 32px;
+  line-height: 1.2;
+  margin-bottom: 9px;
+}
+.desk-panel {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.desk-panel .desk-head,
+.desk-filters {
+  padding: 20px;
+  margin: 0;
+}
+.desk-filters input {
+  max-width: 380px;
+}
+.desk-filters select {
+  max-width: 175px;
+}
+.desk-scroll {
+  overflow: auto;
+}
+.staff table {
+  width: 100%;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.staff td,
+.staff th {
+  padding: 15px;
+  border-top: 1px solid #edf0eb;
+}
+.staff th {
+  background: #fafbf8;
+  color: #67756b;
+  font-size: 12px;
+}
+.staff td button,
+.desk-panel .desk-head button {
+  font-weight: bold;
+  color: #226343;
+}
+.desk-badge {
+  display: inline-block;
+  border-radius: 24px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: bold;
+  background: #edf0ef;
+  color: #516055;
+}
+.desk-badge:is([data-state="Pending"], [data-state="Cleaning"]) {
+  background: #fff1cf;
+  color: #86530c;
+}
+.desk-badge:is([data-state="Ready"], [data-state="Confirmed"]) {
+  background: #e2f5ea;
+  color: #12653d;
+}
+.desk-badge[data-state="Checked In"] {
+  background: #e5efff;
+  color: #245691;
+}
+.desk-badge:is(
+  [data-state="Rejected"],
+  [data-state="Cancelled"],
+  [data-state="Maintenance"],
+  [data-state="Out of Service"]
+) {
+  background: #fbe8e0;
+  color: #913c26;
+}
+.units {
+  padding: 20px;
+  margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+.unit {
+  padding: 0;
+  overflow: hidden;
+}
+.unit img {
+  width: 100%;
+  height: 155px;
+  object-fit: cover;
+}
+.unit > div {
+  padding: 15px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.desk-dialog {
+  max-height: 90svh;
+}
+.desk-dialog .desk-head {
+  margin: 0 0 20px;
+}
+.desk-toggle {
+  display: none;
+}
+@media (max-width: 850px) {
+  .desk {
+    display: block;
+  }
+  .desk-toggle {
+    display: block;
+  }
+  .desk aside {
+    display: none;
+    height: auto;
+    position: static;
+    padding: 12px;
+  }
+  .desk aside.expanded {
+    display: flex;
+  }
+  .desk aside .hotel-mark {
+    display: none;
+  }
+  .desk aside button,
+  .desk aside a {
+    padding: 8px;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .metrics > * {
+    padding: 12px;
+  }
+  .desk-filters {
+    flex-wrap: wrap;
+  }
+}
+@media print {
+  body:has(.desk-dialog[open]) .desk > * {
+    display: none;
+  }
+  .desk-dialog[open] {
+    position: static;
+    max-height: none;
+  }
+  .desk-dialog button {
+    display: none;
+  }
+}

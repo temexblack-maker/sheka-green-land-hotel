@@ -1,3 +1,4 @@
+import { RoomCard, Gallery, Features, birr } from "./Rooms";
 import HotelMark, { hotelName } from "./Brand";
 import React, { useState as state, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -17,13 +18,14 @@ import {
   BedDouble,
   ChevronDown,
 } from "lucide-react";
-import { db, today, next, sample } from "./data";
+import { db, today, next } from "./data";
+import { previewRooms, savePreview } from "./desk";
 import Admin from "./Admin";
 import "./style.css";
 const address = "Masha, Sheka Zone, Ethiopia";
 function Site() {
   const [menu, toggle] = state(false),
-    [rooms, setRooms] = state(db ? [] : sample),
+    [rooms, setRooms] = state([]),
     [message, msg] = state(db ? "Loading rooms…" : ""),
     [stay, setStay] = state({ a: "", d: "", g: 2 }),
     [chosen, choose] = state(null),
@@ -47,7 +49,7 @@ function Site() {
       ? await (filter
           ? db.rpc("available", stay)
           : db.from("rooms").select("*").eq("published", true))
-      : { data: sample.filter((r) => !filter || r.capacity >= stay.g) };
+      : { data: previewRooms(filter ? stay : null) };
     if (seq.current !== id) return;
     setRooms(data || []);
     msg(
@@ -136,7 +138,7 @@ function Site() {
         aria-labelledby="search-title"
       >
         <div className="flex items-center justify-between px-6 pt-5">
-          <h3 id="search-title">Book your stay</h3>
+          <h3 id="search-title">Book Your Stay</h3>
           <button
             aria-label="Close availability search"
             onClick={() => searchDialog.current.close()}
@@ -191,11 +193,14 @@ function Site() {
               <ChevronDown size={16} />
             </span>
             <select
+              aria-label="Guests"
               value={stay.g}
               onChange={(e) => update({ g: +e.target.value })}
             >
               {Array.from({ length: 12 }, (_, i) => (
-                <option key={i}>{i + 1}</option>
+                <option key={i} value={i + 1}>
+                  {i + 1} {i === 0 ? "Guest" : "Guests"}
+                </option>
               ))}
             </select>
           </label>
@@ -208,22 +213,21 @@ function Site() {
         <section id="rooms">
           <div className="eyebrow">Accommodation</div>
           <h2>{searched ? "Available Rooms" : "Our Rooms"}</h2>
+          {searched && (
+            <button className="change-stay" onClick={openSearch}>
+              {formatDate(stay.a)} – {formatDate(stay.d)} · {stay.g}{" "}
+              {stay.g === 1 ? "guest" : "guests"} · <u>Change dates</u>
+            </button>
+          )}
           {!db && <p>Preview only · Sample rooms, rates and photography</p>}
           <p role="status">{message}</p>
-          <div className="grid md:grid-cols-3 gap-6 mt-8">
+          <div className="room-grid">
             {rooms.map((r) => (
-              <article key={r.id}>
-                <img loading="lazy" src={r.photo} alt={r.name} />
-                <div className="p-6">
-                  <h3>{r.name}</h3>
-                  <p>
-                    {r.capacity} guests · ETB {r.price.toLocaleString()} / night
-                  </p>
-                  <button className="btn green mt-4" onClick={() => choose(r)}>
-                    View & Book <ArrowRight size={16} />
-                  </button>
-                </div>
-              </article>
+              <RoomCard
+                key={r.id}
+                room={r}
+                choose={(room, direct = false) => choose({ room, direct })}
+              />
             ))}
           </div>
         </section>
@@ -279,8 +283,16 @@ function Site() {
       </footer>
       {chosen && (
         <Booking
-          room={chosen}
+          room={chosen.room}
+          direct={chosen.direct}
           initial={stay}
+          home={() => {
+            choose(null);
+            setStay({ a: "", d: "", g: 2 });
+            load();
+            window.location.hash = "home";
+            document.getElementById("home").scrollIntoView();
+          }}
           close={() => {
             choose(null);
             load(searched);
@@ -290,7 +302,97 @@ function Site() {
     </>
   );
 }
-function Booking({ room: r, initial, close }) {
+function formatDate(date) {
+  return new Date(date + "T00:00").toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+function BookingSummary({ room, stay, nights, total }) {
+  const rows = [
+    ["Room", room.name],
+    ["Check-in", formatDate(stay.a)],
+    ["Check-out", formatDate(stay.d)],
+    ["Guests", stay.g + (stay.g === 1 ? " Adult" : " Adults")],
+    ["Duration", nights + (nights === 1 ? " Night" : " Nights")],
+    ["Room price", birr(room.price) + " × " + nights],
+    ["Total", birr(total)],
+    ["Payment", "Pay at Hotel"],
+  ];
+  return (
+    <dl className="booking-summary">
+      {rows.map(([label, value]) => (
+        <div key={label} className={label === "Total" ? "summary-total" : ""}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+function Receipt({ code, room, stay, total, home }) {
+  const notice = "Your reservation is awaiting confirmation from the hotel.";
+  const rows = [
+    ["Booking ID", code],
+    ["Status", "Pending"],
+    ["Room", room.name],
+    ["Total", birr(total)],
+  ];
+  const preview = "Preview only · Saved to this browser’s admin dashboard";
+  const text = [
+    hotelName,
+    address,
+    import.meta.env.VITE_HOTEL_CONTACT || "",
+    db ? "" : preview,
+    "Reservation Submitted",
+    "",
+    ...rows.map((row) => row.join(": ")),
+    "Check-in: " + formatDate(stay.a),
+    "Check-out: " + formatDate(stay.d),
+    "Guests: " + stay.g,
+    "Payment: Pay at Hotel",
+    "",
+    notice,
+  ].join("\r\n");
+  const heading = useRef(null);
+  useEffect(() => {
+    heading.current.focus();
+  }, []);
+  return (
+    <div className="receipt">
+      <div className="receipt-check" aria-hidden="true">
+        ✓
+      </div>
+      <h3 ref={heading} tabIndex={-1}>
+        Reservation Submitted
+      </h3>
+      {!db && <small>{preview}</small>}
+      <dl className="booking-summary">
+        {rows.map(([label, value]) => (
+          <div key={label} className={label === "Total" ? "summary-total" : ""}>
+            <dt>{label}</dt>
+            <dd className={label === "Status" ? "pending" : ""}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>{notice}</p>
+      <div className="actions">
+        <a
+          className="btn details"
+          download={(db ? "" : "PREVIEW-") + code + ".txt"}
+          href={"data:text/plain;charset=utf-8," + encodeURIComponent(text)}
+        >
+          Save Receipt
+        </a>
+        <button className="btn green" onClick={home}>
+          Back Home
+        </button>
+      </div>
+    </div>
+  );
+}
+function Booking({ room: r, initial, close, direct, home }) {
   const ref = useRef(),
     [v, set] = state({ ...initial, g: Math.min(initial.g, r.capacity) }),
     [step, go] = state(0),
@@ -299,11 +401,22 @@ function Booking({ room: r, initial, close }) {
     [code, done] = state("");
   useEffect(() => {
     ref.current.showModal();
+    if (direct) ref.current.querySelector("input").focus();
   }, []);
-  const total = ((Date.parse(v.d) - Date.parse(v.a)) / 86400000) * r.price;
+  const nights = (Date.parse(v.d) - Date.parse(v.a)) / 86400000;
+  const total = nights * r.price;
   async function submit(e) {
     e.preventDefault();
+    if (busy || code) return;
     msg("");
+    if (
+      step === 0 &&
+      !db &&
+      !previewRooms(v).some(
+        (room) => room.id === r.id && room.price === r.price,
+      )
+    )
+      return msg("Room unavailable or rate changed. Try another search.");
     if (step === 0 && db) {
       wait(true);
       const { data, error } = await db.rpc("available", {
@@ -320,10 +433,37 @@ function Booking({ room: r, initial, close }) {
         );
     }
     if (step < 2) return go(step + 1);
-    if (!db) return done("DEMO-" + crypto.randomUUID());
+    if (!db) {
+      wait(true);
+      try {
+        const result = await savePreview({
+          kind: "online",
+          rate: r.price,
+          value: {
+            room: r.id,
+            customer: v.n,
+            phone: v.p,
+            email: v.e,
+            requests: v.q,
+            arrival: v.a,
+            departure: v.d,
+            guests: v.g,
+            total,
+          },
+        });
+        done(result.rows[0].booking_id);
+      } catch (err) {
+        msg(err.message);
+      } finally {
+        wait(false);
+      }
+      return;
+    }
     wait(true);
-    const { data, error } = await db.rpc("reserve", {
+    const { data, error } = await db.rpc("reserve_with_receipt", {
       ...v,
+      e: v.e || null,
+      q: v.q || null,
       rid: r.id,
       rate: r.price,
     });
@@ -337,92 +477,127 @@ function Booking({ room: r, initial, close }) {
     done(data);
   }
   return (
-    <dialog ref={ref} onCancel={(e) => (busy ? e.preventDefault() : close())}>
-      <form onSubmit={submit} className="grid gap-4">
-        <button
-          className="justify-self-end"
-          disabled={busy}
-          type="button"
-          aria-label="Close"
-          onClick={close}
-        >
-          <X />
-        </button>
-        <h3>{r.name}</h3>
-        {!db && <b>Preview only · No reservation will be sent</b>}
-        {step === 0 ? (
-          <>
-            <img src={r.photo} className="w-full h-44 object-cover" />
-            {r.description} · ETB {r.price} / night
-            {["a", "d", "g"].map((k, i) => (
-              <label key={k}>
-                {["Check-in", "Check-out", "Guests"][i]}
-                <input
-                  required
-                  type={i === 2 ? "number" : "date"}
-                  min={[today(), next(v.a || today()), 1][i]}
-                  max={i === 2 ? r.capacity : undefined}
-                  value={v[k]}
-                  onChange={(e) =>
-                    set({
-                      ...v,
-                      [k]: i === 2 ? +e.target.value : e.target.value,
-                    })
+    <dialog
+      aria-label={
+        code ? "Reservation Submitted" : step === 2 ? "Booking Summary" : r.name
+      }
+      className={step === 0 && !direct ? "room-view" : "booking-view"}
+      ref={ref}
+      onCancel={(e) => (busy ? e.preventDefault() : close())}
+    >
+      {code ? (
+        <Receipt code={code} room={r} stay={v} total={total} home={home} />
+      ) : (
+        <form onSubmit={submit} className="stay-form">
+          {step === 0 && !direct && <Gallery room={r} />}
+          <div className="stay-body grid gap-4">
+            <button
+              className="justify-self-end"
+              disabled={busy}
+              type="button"
+              aria-label="Close"
+              onClick={close}
+            >
+              <X />
+            </button>
+            <h3>{step === 2 ? "Booking Summary" : r.name}</h3>
+            {!db && (
+              <small>
+                Preview only · Use test details. Anyone using this browser can
+                see them in the admin preview.
+              </small>
+            )}
+            {step === 0 ? (
+              <>
+                {!direct && (
+                  <>
+                    <p>{r.description}</p>
+                    <Features room={r} />
+                  </>
+                )}
+                <div className="rate">
+                  <strong>{birr(r.price)}</strong> / night
+                </div>
+                <div className="date-fields">
+                  {["a", "d", "g"].map((k, i) => (
+                    <label key={k}>
+                      {["Check-in", "Check-out", "Guests"][i]}
+                      <input
+                        required
+                        type={i === 2 ? "number" : "date"}
+                        min={[today(), next(v.a || today()), 1][i]}
+                        max={i === 2 ? r.capacity : undefined}
+                        value={v[k]}
+                        onChange={(e) =>
+                          set({
+                            ...v,
+                            ...(i === 0 && v.d <= e.target.value
+                              ? { d: "" }
+                              : {}),
+                            [k]: i === 2 ? +e.target.value : e.target.value,
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+                <div className="estimate" aria-live="polite">
+                  <span>
+                    Estimated total
+                    {nights > 0 && v.a >= today()
+                      ? " · " + nights + (nights === 1 ? " night" : " nights")
+                      : ""}
+                  </span>
+                  <strong>
+                    {nights > 0 && v.a >= today()
+                      ? birr(total)
+                      : "Select dates"}
+                  </strong>
+                </div>
+              </>
+            ) : step === 2 ? (
+              <BookingSummary room={r} stay={v} nights={nights} total={total} />
+            ) : (
+              <p>
+                {formatDate(v.a)} → {formatDate(v.d)} · {v.g}{" "}
+                {v.g === 1 ? "guest" : "guests"}
+                <br />
+                ETB {total.toLocaleString()} total · Pay at hotel
+              </p>
+            )}
+            {step === 1 &&
+              ["n", "p", "e", "q"].map((k, i) => (
+                <label key={k}>
+                  {
+                    [
+                      "Full name",
+                      "Phone number",
+                      "Email (optional)",
+                      "Special requests (optional)",
+                    ][i]
                   }
-                />
-              </label>
-            ))}
-          </>
-        ) : (
-          <p>
-            {v.a} → {v.d} · {v.g} guests
-            <br />
-            ETB {total.toLocaleString()} total · Pay at hotel
-          </p>
-        )}
-        {step === 1 &&
-          ["n", "p", "e", "q"].map((k, i) => (
-            <label key={k}>
-              {
-                [
-                  "Full name",
-                  "Phone number",
-                  "Email (optional)",
-                  "Special requests (optional)",
-                ][i]
-              }
-              <input
-                type={["text", "tel", "email", "text"][i]}
-                required={i < 2}
-                minLength={i === 1 ? 7 : 1}
-                maxLength={[120, 40, 254, 1000][i]}
-                value={v[k] || ""}
-                onChange={(e) => set({ ...v, [k]: e.target.value })}
-              />
-            </label>
-          ))}
-        {code ? (
-          <>
-            <b>
-              {db ? "Pending hotel confirmation" : "Simulated pending request"}
-            </b>
-            Reference {code}
-            <p>
-              {address} {import.meta.env.VITE_HOTEL_CONTACT}
-            </p>
-          </>
-        ) : (
-          <>
+                  <input
+                    type={["text", "tel", "email", "text"][i]}
+                    required={i < 2}
+                    minLength={i === 1 ? 7 : 1}
+                    maxLength={[120, 40, 254, 1000][i]}
+                    value={v[k] || ""}
+                    onChange={(e) => set({ ...v, [k]: e.target.value })}
+                  />
+                </label>
+              ))}
             {step === 2 && (
-              <p>{[v.n, v.p, v.e, v.q].filter(Boolean).join(" · ")}</p>
+              <div className="guest-review">
+                <strong>{v.n}</strong>
+                <br />
+                {[v.p, v.e, v.q].filter(Boolean).join(" · ")}
+              </div>
             )}
             {error && <p role="alert">{error}</p>}
             <button disabled={busy} className="green btn">
               {busy
                 ? "Please wait…"
-                : ["Check availability", "Review stay", "Submit reservation"][
-                    step
-                  ]}
+                : ["Book Now", "Review Booking", "Submit Reservation"][step]}
             </button>
             {step > 0 && (
               <button
@@ -436,9 +611,9 @@ function Booking({ room: r, initial, close }) {
                 Back
               </button>
             )}
-          </>
-        )}
-      </form>
+          </div>
+        </form>
+      )}
     </dialog>
   );
 }
